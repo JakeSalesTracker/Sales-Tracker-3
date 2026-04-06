@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Log Activity – FAS Sales Tracker{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-xl-5">
+
+      <div class="mb-4">
+        <h2 class="page-title mb-0">
+          {% if existing %}Edit Entry{% else %}Log Activity{% endif %}
+        </h2>
+        <p class="text-muted small mb-0">
+          {% if existing %}Updating entry for {{ log_date }}{% else %}Add your calls and cash for a specific date{% endif %}
+        </p>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <form method="POST" action="{{ url_for('log_entry') }}" novalidate>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Date</label>
+              <input type="date" name="log_date" class="form-control"
+                     value="{{ log_date }}" max="{{ today }}" required />
+              <div class="form-text">Cannot log future dates.</div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold">
+                  <i class="bi bi-telephone-fill text-primary me-1"></i>Calls Taken
+                </label>
+                <input type="number" name="calls_taken" class="form-control form-control-lg text-center"
+                       min="0" placeholder="0"
+                       value="{{ existing.calls_taken if existing else '' }}" required />
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold">
+                  <i class="bi bi-cash-stack text-success me-1"></i>Cash Collected ($)
+                </label>
+                <input type="number" name="cash_collected" class="form-control form-control-lg text-center"
+                       min="0" step="0.01" placeholder="0.00"
+                       value="{{ '%.2f'|format(existing.cash_collected) if existing else '' }}" required />
+              </div>
+            </div>
+
+            <!-- Live avg calculator -->
+            <div class="avg-preview mb-3 text-center py-3 rounded-3" id="avgPreview">
+              <div class="small text-muted mb-1">Avg Cash / Call</div>
+              <div class="h4 fw-bold mb-0 text-warning" id="avgValue">$0.00</div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Notes <span class="text-muted fw-normal">(optional)</span></label>
+              <textarea name="notes" class="form-control" rows="2"
+                        placeholder="e.g. Closed big account, unusually slow day…">{{ existing.notes if existing else '' }}</textarea>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary flex-grow-1 py-2 fw-bold">
+                <i class="bi bi-check-lg me-1"></i>
+                {% if existing %}Update Entry{% else %}Save Entry{% endif %}
+              </button>
+              <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+      {% if existing %}
+      <div class="text-center mt-3">
+        <form method="POST" action="{{ url_for('delete_log', log_id=existing.id) }}"
+              onsubmit="return confirm('Delete this entry permanently?')">
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash me-1"></i>Delete This Entry
+          </button>
+        </form>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const callsInput = document.querySelector('[name="calls_taken"]');
+  const cashInput  = document.querySelector('[name="cash_collected"]');
+  const avgEl      = document.getElementById('avgValue');
+
+  function updateAvg() {
+    const calls = parseFloat(callsInput.value) || 0;
+    const cash  = parseFloat(cashInput.value)  || 0;
+    avgEl.textContent = calls > 0 ? '$' + (cash / calls).toFixed(2) : '$0.00';
+  }
+  callsInput.addEventListener('input', updateAvg);
+  cashInput.addEventListener('input',  updateAvg);
+  updateAvg();  // run on load for edit mode
+</script>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard – FAS Sales Tracker{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+  <!-- ── Header row ──────────────────────────────────────────── -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="page-title mb-0">My Dashboard</h2>
+      <p class="text-muted small mb-0">{{ month_label(month) }}</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <!-- Month navigation -->
+      <a href="{{ url_for('dashboard', month=adjacent_month(month, -1)) }}"
+         class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-chevron-left"></i>
+      </a>
+      <span class="fw-semibold px-2">{{ month_label(month) }}</span>
+      <a href="{{ url_for('dashboard', month=adjacent_month(month, 1)) }}"
+         class="btn btn-sm btn-outline-secondary"
+         {% if month >= current_month %}disabled{% endif %}>
+        <i class="bi bi-chevron-right"></i>
+      </a>
+      <a href="{{ url_for('log_entry') }}" class="btn btn-sm btn-primary ms-2">
+        <i class="bi bi-plus-lg me-1"></i>Log Today
+      </a>
+    </div>
+  </div>
+
+  <!-- ── Stat cards ──────────────────────────────────────────── -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-primary-soft text-primary">
+          <i class="bi bi-telephone-fill"></i>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value">{{ stats.calls }}</div>
+          <div class="stat-label">Calls Taken</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-success-soft text-success">
+          <i class="bi bi-cash-stack"></i>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value">${{ "%.2f"|format(stats.cash) }}</div>
+          <div class="stat-label">Cash Collected</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-warning-soft text-warning">
+          <i class="bi bi-calculator"></i>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value">${{ "%.2f"|format(stats.avg) }}</div>
+          <div class="stat-label">Avg Cash / Call</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-info-soft text-info">
+          <i class="bi bi-calendar3"></i>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value">{{ recent|length }}</div>
+          <div class="stat-label">Days Logged</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Goal progress ───────────────────────────────────────── -->
+  {% if goal %}
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent border-bottom py-3">
+      <h5 class="mb-0 fw-semibold"><i class="bi bi-bullseye me-2 text-danger"></i>Monthly Goals</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="small fw-semibold">Calls</span>
+            <span class="small text-muted">{{ stats.calls }} / {{ goal.calls_goal }}</span>
+          </div>
+          <div class="progress" style="height:12px;">
+            <div class="progress-bar bg-primary progress-bar-striped progress-bar-animated"
+                 style="width:{{ calls_pct }}%;"
+                 aria-valuenow="{{ calls_pct }}" aria-valuemin="0" aria-valuemax="100">
+            </div>
+          </div>
+          <div class="small mt-1 {% if calls_pct >= 100 %}text-success fw-bold{% else %}text-muted{% endif %}">
+            {% if calls_pct >= 100 %}🎉 Goal reached!{% else %}{{ calls_pct }}% complete{% endif %}
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="small fw-semibold">Cash Collected</span>
+            <span class="small text-muted">${{ "%.0f"|format(stats.cash) }} / ${{ "%.0f"|format(goal.cash_goal) }}</span>
+          </div>
+          <div class="progress" style="height:12px;">
+            <div class="progress-bar bg-success progress-bar-striped progress-bar-animated"
+                 style="width:{{ cash_pct }}%;"
+                 aria-valuenow="{{ cash_pct }}" aria-valuemin="0" aria-valuemax="100">
+            </div>
+          </div>
+          <div class="small mt-1 {% if cash_pct >= 100 %}text-success fw-bold{% else %}text-muted{% endif %}">
+            {% if cash_pct >= 100 %}🎉 Goal reached!{% else %}{{ cash_pct }}% complete{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="alert alert-light border mb-4">
+    <i class="bi bi-info-circle me-2 text-muted"></i>
+    No goals set for {{ month_label(month) }} yet. Ask your admin to set a goal.
+  </div>
+  {% endif %}
+
+  <!-- ── Recent activity ─────────────────────────────────────── -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent border-bottom py-3 d-flex justify-content-between align-items-center">
+      <h5 class="mb-0 fw-semibold"><i class="bi bi-clock-history me-2 text-secondary"></i>Activity Log</h5>
+      <a href="{{ url_for('log_entry') }}" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-plus me-1"></i>Add Entry
+      </a>
+    </div>
+    <div class="table-responsive">
+      {% if recent %}
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th class="text-center">Calls</th>
+            <th class="text-end">Cash Collected</th>
+            <th class="text-end">Avg / Call</th>
+            <th>Notes</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in recent %}
+          <tr>
+            <td>
+              <span class="fw-semibold">{{ log.log_date }}</span>
+              {% if log.log_date == current_month[:7] + '-' + '%02d'|format(range(1,32)|list|last) %}{% endif %}
+            </td>
+            <td class="text-center">
+              <span class="badge bg-primary-soft text-primary fw-semibold">{{ log.calls_taken }}</span>
+            </td>
+            <td class="text-end fw-semibold text-success">${{ "%.2f"|format(log.cash_collected) }}</td>
+            <td class="text-end text-muted small">
+              ${{ "%.2f"|format(log.cash_collected / log.calls_taken if log.calls_taken > 0 else 0) }}
+            </td>
+            <td class="text-muted small">{{ log.notes or '—' }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('log_entry', date=log.log_date) }}"
+                 class="btn btn-xs btn-outline-secondary me-1">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form method="POST" action="{{ url_for('delete_log', log_id=log.id) }}"
+                    class="d-inline" onsubmit="return confirm('Delete this entry?')">
+                <button type="submit" class="btn btn-xs btn-outline-danger">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="text-center text-muted py-5">
+        <i class="bi bi-inbox display-6 d-block mb-2"></i>
+        No activity logged for {{ month_label(month) }}.
+        <a href="{{ url_for('log_entry') }}" class="d-block mt-2">Log your first entry →</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

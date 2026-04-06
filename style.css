@@ -1,0 +1,254 @@
+/* ================================================================
+   FAS Sales Tracker – style.css
+   ================================================================ */
+
+:root {
+  --nav-bg: #0f172a;
+  --primary: #3b82f6;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --info: #06b6d4;
+  --card-radius: 12px;
+  --body-bg: #f1f5f9;
+}
+
+/* ── Global ────────────────────────────────────────────────────── */
+body {
+  background-color: var(--body-bg);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 0.9rem;
+  color: #1e293b;
+}
+
+/* ── Navbar ────────────────────────────────────────────────────── */
+#mainNav {
+  background-color: var(--nav-bg) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.05);
+  min-height: 58px;
+}
+
+#mainNav .navbar-brand {
+  font-size: 1rem;
+  letter-spacing: -0.2px;
+}
+
+#mainNav .nav-link {
+  font-size: 0.85rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  transition: background 0.15s;
+  color: rgba(255,255,255,0.75);
+}
+
+#mainNav .nav-link:hover,
+#mainNav .nav-link.active {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+
+/* ── Main content ──────────────────────────────────────────────── */
+.main-content {
+  min-height: calc(100vh - 58px);
+}
+
+/* ── Page title ────────────────────────────────────────────────── */
+.page-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: #0f172a;
+}
+
+/* ── Stat cards ────────────────────────────────────────────────── */
+.stat-card {
+  background: #fff;
+  border-radius: var(--card-radius);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
+  transition: box-shadow 0.2s;
+}
+
+.stat-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.stat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+  color: #0f172a;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: #64748b;
+  font-weight: 500;
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* ── Soft colour helpers ───────────────────────────────────────── */
+.bg-primary-soft  { background-color: #dbeafe !important; }
+.bg-success-soft  { background-color: #dcfce7 !important; }
+.bg-warning-soft  { background-color: #fef3c7 !important; }
+.bg-info-soft     { background-color: #cffafe !important; }
+.bg-secondary-soft{ background-color: #f1f5f9 !important; }
+
+.text-primary  { color: #3b82f6 !important; }
+.text-success  { color: #16a34a !important; }
+.text-warning  { color: #d97706 !important; }
+.text-info     { color: #0891b2 !important; }
+
+/* ── Cards ─────────────────────────────────────────────────────── */
+.card {
+  border-radius: var(--card-radius) !important;
+}
+
+.card-header {
+  border-radius: var(--card-radius) var(--card-radius) 0 0 !important;
+}
+
+/* ── Buttons ───────────────────────────────────────────────────── */
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.btn-xs {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  border-radius: 6px;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+.btn-primary:hover {
+  background-color: #2563eb;
+  border-color: #2563eb;
+}
+
+/* ── Avatar circle ─────────────────────────────────────────────── */
+.avatar-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: 0;
+}
+
+.avatar-sm {
+  width: 32px;
+  height: 32px;
+  font-size: 0.8rem;
+}
+
+/* ── Login page ────────────────────────────────────────────────── */
+.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+  padding: 2rem;
+}
+
+.login-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 2.5rem 2rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+}
+
+.login-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: #fff;
+  font-size: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Log Entry page ────────────────────────────────────────────── */
+.avg-preview {
+  background: linear-gradient(135deg, #0f172a, #1e3a5f);
+  color: #fff;
+}
+
+/* ── Progress bars ─────────────────────────────────────────────── */
+.progress {
+  border-radius: 100px;
+  background-color: #e2e8f0;
+}
+
+.progress-bar {
+  border-radius: 100px;
+}
+
+/* ── Tables ────────────────────────────────────────────────────── */
+.table th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.table-light th,
+.table-light td {
+  background-color: #f8fafc;
+}
+
+/* ── Badges ────────────────────────────────────────────────────── */
+.badge.bg-primary-soft {
+  font-size: 0.85rem;
+  padding: 0.3em 0.7em;
+}
+
+/* ── Dropdown ──────────────────────────────────────────────────── */
+.dropdown-menu {
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+}
+
+/* ── Scrollbar (webkit) ────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ── Responsive tweaks ─────────────────────────────────────────── */
+@media (max-width: 576px) {
+  .stat-value { font-size: 1.3rem; }
+  .page-title { font-size: 1.2rem; }
+}
